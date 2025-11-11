@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <title>UniBudget — облік витрат</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>UniBudget</h1>
+    <h2>Облік витрат для студентів</h2>
+
+    <section class="form-section">
+        <h3>Додати витрату</h3>
+        <form action="{{ url_for('add_expense') }}" method="post" class="expense-form">
+            <input type="text" name="category" placeholder="Категорія (їжа, транспорт...)" required>
+            <input type="number" step="0.01" name="amount" placeholder="Сума" required>
+            <input type="text" name="description" placeholder="Опис (необов'язково)">
+            <button type="submit">Додати</button>
+        </form>
+    </section>
+
+    <section class="summary">
+        <h3>Загальна сума витрат: {{ "%.2f"|format(total) }} грн</h3>
+    </section>
+
+    <section class="list-section">
+        <h3>Список витрат</h3>
+        {% if expenses %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Категорія</th>
+                        <th>Сума</th>
+                        <th>Опис</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for exp in expenses %}
+                    <tr>
+                        <td>{{ exp["date"] }}</td>
+                        <td>{{ exp["category"] }}</td>
+                        <td>{{ "%.2f"|format(exp["amount"]) }}</td>
+                        <td>{{ exp["description"] or "" }}</td>
+                        <td>
+                            <form action="{{ url_for('delete_expense', expense_id=exp['id']) }}" method="post">
+                                <button type="submit">×</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Поки що немає витрат. Додай першу вище 👆</p>
+        {% endif %}
+    </section>
+</div>
+</body>
+</html>
